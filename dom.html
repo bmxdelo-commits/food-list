@@ -105,7 +105,7 @@
 <div class="wrap">
   <header>
     <h1>Дом на выезд · касса</h1>
-    <div class="sub">12 минских + 5 гомельских · 70 BYN × 2 дня</div>
+    <div class="sub">12 минских + 5 гомельских · 70 BYN × 2 дня · <span id="syncStatus" style="color:var(--muted)">…</span></div>
   </header>
 
   <div class="kpis">
@@ -216,12 +216,50 @@ const GOMEL = [
 const INIT = ["full","full","full","full","half","half","full","full","zero","zero","zero","zero"];
 
 const KEY = "dom-kassa-2026-04";
+const BLOB = "https://jsonblob.com/api/jsonBlob/019dbb6b-6df2-7bab-8bef-e8ca3641849b";
 let state = JSON.parse(localStorage.getItem(KEY) || "null");
 if(!state){
   state = {};
   MINSK.forEach((_,i)=>state[i] = INIT[i]);
 }
-function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+let lastRemote = JSON.stringify(state);
+let pushing = false;
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); pushRemote(); }
+
+async function pushRemote(){
+  pushing = true;
+  try{
+    const body = JSON.stringify(state);
+    await fetch(BLOB, {method:"PUT", headers:{"Content-Type":"application/json"}, body});
+    lastRemote = body;
+    setStatus("синхронизировано ✓", "ok");
+  }catch(e){ setStatus("офлайн — сохранено локально", "warn"); }
+  finally{ pushing = false; }
+}
+async function pullRemote(){
+  if(pushing) return;
+  try{
+    const r = await fetch(BLOB, {cache:"no-store"});
+    if(!r.ok) return;
+    const txt = await r.text();
+    if(txt === lastRemote) return;
+    lastRemote = txt;
+    const parsed = JSON.parse(txt || "{}");
+    if(Object.keys(parsed).length){
+      state = parsed;
+      localStorage.setItem(KEY, txt);
+      render();
+    }
+    setStatus("синхронизировано ✓", "ok");
+  }catch(e){ setStatus("офлайн", "warn"); }
+}
+function setStatus(t, c){
+  const el = document.getElementById("syncStatus");
+  if(!el) return;
+  el.textContent = t;
+  el.style.color = c==="ok" ? "var(--green)" : "var(--accent2)";
+}
 
 function need(days){ return PRICE * days; }
 function paidAmount(status, days){
@@ -296,11 +334,13 @@ function render(){
 }
 function set(i,v){ state[i]=v; save(); render(); }
 function resetAll(){
-  if(!confirm("Сбросить статусы минских к изначальным?")) return;
+  if(!confirm("Сбросить статусы минских к изначальным (у всех)?")) return;
   MINSK.forEach((_,i)=>state[i]=INIT[i]);
   save(); render();
 }
 render();
+pullRemote();
+setInterval(pullRemote, 4000);
 </script>
 </body>
 </html>

@@ -92,7 +92,7 @@
   <header>
     <div>
       <h1>Выезд 2026-04 · чеклист закупки</h1>
-      <div class="sub">15 + 2 чел · 2 дня · алкоголь и мелочь — берут сами</div>
+      <div class="sub">15 + 2 чел · 2 дня · алкоголь и мелочь — берут сами · <span id="syncStatus" style="color:var(--muted)">…</span></div>
     </div>
     <div class="controls">
       <button onclick="uncheckAll()" class="warn">Сбросить</button>
@@ -193,9 +193,45 @@ const DATA = [
 ];
 
 const KEY = "food-checklist-2026-04";
-const state = JSON.parse(localStorage.getItem(KEY) || "{}");
+const BLOB = "https://jsonblob.com/api/jsonBlob/019dbb6b-6aaa-7a48-8d85-25de8afa2217";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+let lastRemote = JSON.stringify(state);
+let pushing = false;
 
-function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); pushRemote(); }
+
+async function pushRemote(){
+  pushing = true;
+  try{
+    const body = JSON.stringify(state);
+    await fetch(BLOB, {method:"PUT", headers:{"Content-Type":"application/json"}, body});
+    lastRemote = body;
+    setStatus("синхронизировано ✓", "ok");
+  }catch(e){ setStatus("офлайн — сохранено локально", "warn"); }
+  finally{ pushing = false; }
+}
+
+async function pullRemote(){
+  if(pushing) return;
+  try{
+    const r = await fetch(BLOB, {cache:"no-store"});
+    if(!r.ok) return;
+    const txt = await r.text();
+    if(txt === lastRemote) return;
+    lastRemote = txt;
+    state = JSON.parse(txt || "{}");
+    localStorage.setItem(KEY, txt);
+    render();
+    setStatus("синхронизировано ✓", "ok");
+  }catch(e){ setStatus("офлайн", "warn"); }
+}
+
+function setStatus(t, c){
+  const el = document.getElementById("syncStatus");
+  if(!el) return;
+  el.textContent = t;
+  el.style.color = c==="ok" ? "var(--green)" : "var(--accent2)";
+}
 
 function render(){
   const grid = document.getElementById("grid");
@@ -237,13 +273,15 @@ function render(){
 }
 
 function uncheckAll(){
-  if(!confirm("Снять все галочки?")) return;
+  if(!confirm("Снять все галочки (у всех)?")) return;
   for(const k in state) delete state[k];
   save();
   render();
 }
 
 render();
+pullRemote();
+setInterval(pullRemote, 4000);
 </script>
 </body>
 </html>
