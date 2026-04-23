@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дом на выезд · касса</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --card2:#1c2128;
+    --text:#e6edf3; --muted:#8b949e; --border:#30363d;
+    --accent:#ff7b00; --accent2:#ffb800;
+    --green:#3fb950; --red:#f85149; --blue:#58a6ff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PT Sans",Arial,sans-serif;
+    font-size:16px;line-height:1.4}
+  .wrap{max-width:1200px;margin:0 auto;padding:18px 14px 100px}
+  header{margin-bottom:18px}
+  h1{margin:0;font-size:24px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:10px;margin-bottom:14px}
+  .kpi{background:var(--card);border-radius:12px;padding:14px;
+    position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:14px;bottom:14px;
+    width:4px;border-radius:2px;background:var(--bar,var(--accent))}
+  .kpi-lbl{font-size:11px;color:var(--muted);letter-spacing:.5px;
+    text-transform:uppercase;padding-left:12px}
+  .kpi-val{font-size:24px;font-weight:800;padding-left:12px;margin-top:4px;
+    color:var(--bar)}
+  .kpi-sub{font-size:12px;color:var(--muted);padding-left:12px;margin-top:2px}
+  .kpi[data-c="orange"]{--bar:var(--accent)}
+  .kpi[data-c="green"]{--bar:var(--green)}
+  .kpi[data-c="blue"]{--bar:var(--blue)}
+  .kpi[data-c="red"]{--bar:var(--red)}
+
+  .two{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+  @media(max-width:800px){.two{grid-template-columns:1fr}}
+
+  .card{background:var(--card);border-radius:14px;padding:14px 16px}
+  .card h2{margin:0 0 12px;font-size:14px;letter-spacing:.5px;
+    text-transform:uppercase;display:flex;justify-content:space-between;
+    align-items:center}
+  .card h2 .badge{font-size:11px;color:var(--muted);font-weight:500;
+    letter-spacing:0;text-transform:none}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:10px 6px;text-align:left;border-bottom:1px solid var(--border)}
+  th{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;
+    text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.name{font-weight:500}
+  td.tag{color:var(--muted);font-size:12px}
+  tr.full td.left{color:var(--muted)}
+  tr.full td.name{color:var(--muted);text-decoration:line-through}
+
+  .seg{display:inline-flex;gap:2px;background:var(--card2);padding:2px;
+    border-radius:8px}
+  .seg button{flex:1;background:transparent;border:none;color:var(--muted);
+    padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;
+    border-radius:6px;font-family:inherit;min-width:44px}
+  .seg button.on{background:var(--card);color:var(--text)}
+  .seg[data-v="full"] button.b-full,
+  .seg[data-v="half"] button.b-half,
+  .seg[data-v="zero"] button.b-zero{background:var(--sel);color:#0d1117}
+  .seg[data-v="full"]{--sel:var(--green)}
+  .seg[data-v="half"]{--sel:var(--accent2)}
+  .seg[data-v="zero"]{--sel:var(--red)}
+
+  tfoot td{border-top:2px solid var(--border);border-bottom:none;
+    padding-top:12px;font-weight:700}
+  tfoot .lbl{color:var(--text)}
+
+  .balance{display:grid;gap:10px}
+  .brow{display:flex;justify-content:space-between;align-items:center;
+    padding:10px 12px;background:var(--card2);border-radius:10px}
+  .brow .l{color:var(--muted);font-size:13px}
+  .brow .v{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+  .brow.ok .v{color:var(--green)}
+  .brow.bad .v{color:var(--red)}
+  .brow.warn .v{color:var(--accent2)}
+  .brow.hl{background:linear-gradient(90deg,rgba(248,81,73,.12),rgba(248,81,73,.04));
+    border:1px solid rgba(248,81,73,.25)}
+
+  .controls{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  button.btn{background:var(--card);color:var(--text);border:1px solid var(--border);
+    border-radius:10px;padding:9px 14px;font-size:13px;cursor:pointer;
+    font-family:inherit}
+  button.btn:hover{background:var(--card2)}
+  button.warn{color:var(--red);border-color:#4a1d1d}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+  @media(max-width:500px){
+    h1{font-size:20px}
+    .kpi-val{font-size:20px}
+    th,td{padding:9px 4px;font-size:13.5px}
+    .seg button{padding:5px 6px;min-width:38px;font-size:11px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Дом на выезд · касса</h1>
+    <div class="sub">12 минских + 5 гомельских · 70 BYN × 2 дня</div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi" data-c="orange">
+      <div class="kpi-lbl">Всего за дом</div>
+      <div class="kpi-val" id="kTotal">—</div>
+      <div class="kpi-sub" id="kTotalSub">—</div>
+    </div>
+    <div class="kpi" data-c="green">
+      <div class="kpi-lbl">Собрано</div>
+      <div class="kpi-val" id="kCollected">—</div>
+      <div class="kpi-sub" id="kCollectedSub">—</div>
+    </div>
+    <div class="kpi" data-c="blue">
+      <div class="kpi-lbl">Оплачено дому</div>
+      <div class="kpi-val" id="kPaid">—</div>
+      <div class="kpi-sub">аванс</div>
+    </div>
+    <div class="kpi" data-c="red">
+      <div class="kpi-lbl">Доплатить</div>
+      <div class="kpi-val" id="kLeft">—</div>
+      <div class="kpi-sub" id="kLeftSub">—</div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>Минские · 12 чел <span class="badge" id="minskStats"></span></h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Имя</th><th>Дней</th>
+            <th class="num">Надо</th><th class="num">Остаток</th><th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="minskRows"></tbody>
+        <tfoot>
+          <tr>
+            <td></td><td class="lbl">ИТОГО</td><td></td>
+            <td class="num" id="mNeed">—</td>
+            <td class="num" id="mLeft">—</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>Гомельские · 5 чел <span class="badge">оплачено ✓</span></h2>
+        <table>
+          <thead><tr><th>#</th><th>Имя</th><th class="num">Сдал</th></tr></thead>
+          <tbody id="gomelRows"></tbody>
+          <tfoot>
+            <tr><td></td><td class="lbl">ИТОГО</td><td class="num" style="color:var(--green)">350 BYN</td></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Баланс</h2>
+        <div class="balance">
+          <div class="brow"><span class="l">Собрано всего</span><span class="v" id="bCollected" style="color:var(--green)">—</span></div>
+          <div class="brow"><span class="l">− Оплачено дому</span><span class="v" id="bPaid" style="color:var(--blue)">—</span></div>
+          <div class="brow hl"><span class="l">= В кассе сейчас</span><span class="v" id="bCash">—</span></div>
+          <div class="brow warn"><span class="l">+ Добрать с минских</span><span class="v" id="bNeed">—</span></div>
+          <div class="brow bad"><span class="l">= Доплата дому</span><span class="v" id="bFinal">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn warn" onclick="resetAll()">Сбросить</button>
+  </div>
+
+  <footer>сохраняется автоматически в браузере</footer>
+</div>
+
+<script>
+const PRICE = 70;                // BYN / день
+const PAID_TO_HOST = 550;        // уже оплачено за дом
+
+// (name, tag, days)  — days: 1 или 2
+const MINSK = [
+  ["Саня", "дядя Саша", 2],
+  ["Слава", "", 2],
+  ["Санчелло", "Гидроборт", 2],
+  ["Боря", "", 2],
+  ["Женя", "", 2],
+  ["Лёха", "Тарасова", 2],
+  ["Гурин", "Паша", 1],
+  ["Евгений", "Хадневич", 1],
+  ["Макс", "", 2],
+  ["Вадим", "", 2],
+  ["Лёха", "Заславль", 2],
+  ["Паша", "Заславль", 2],
+];
+const GOMEL = [
+  ["Гомельский 1", ""],
+  ["Гомельский 2", ""],
+  ["Гомельский 3", ""],
+  ["Гомельский 4", ""],
+  ["Гомельский 5", ""],
+];
+
+// initial status: full (закрыл), half (половина), zero (не сдал)
+const INIT = ["full","full","full","full","half","half","full","full","zero","zero","zero","zero"];
+
+const KEY = "dom-kassa-2026-04";
+let state = JSON.parse(localStorage.getItem(KEY) || "null");
+if(!state){
+  state = {};
+  MINSK.forEach((_,i)=>state[i] = INIT[i]);
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function need(days){ return PRICE * days; }
+function paidAmount(status, days){
+  if(status === "full") return need(days);
+  if(status === "half") return Math.round(need(days)/2);
+  return 0;
+}
+
+function render(){
+  const mb = document.getElementById("minskRows");
+  mb.innerHTML = "";
+  let mNeed=0, mPaid=0;
+  MINSK.forEach(([name,tag,days], i)=>{
+    const st = state[i] || "zero";
+    const n = need(days);
+    const p = paidAmount(st, days);
+    const left = n - p;
+    mNeed += n; mPaid += p;
+    const tr = document.createElement("tr");
+    if(st === "full") tr.className = "full";
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td class="name">${name}${tag?` <span class="tag">(${tag})</span>`:""}</td>
+      <td>${days}</td>
+      <td class="num">${n}</td>
+      <td class="num left" style="color:${left?'var(--red)':'var(--muted)'};font-weight:${left?700:400}">${left}</td>
+      <td>
+        <div class="seg" data-v="${st}">
+          <button class="b-full"  onclick="set(${i},'full')">✓</button>
+          <button class="b-half"  onclick="set(${i},'half')">½</button>
+          <button class="b-zero"  onclick="set(${i},'zero')">○</button>
+        </div>
+      </td>`;
+    mb.appendChild(tr);
+  });
+  document.getElementById("mNeed").textContent = mNeed + " BYN";
+  document.getElementById("mLeft").textContent = (mNeed - mPaid) + " BYN";
+  document.getElementById("mLeft").style.color = (mNeed-mPaid)?"var(--red)":"var(--green)";
+
+  const gb = document.getElementById("gomelRows");
+  gb.innerHTML = "";
+  GOMEL.forEach(([name,tag], i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${i+1}</td><td class="name">${name}</td><td class="num" style="color:var(--green)">70 BYN</td>`;
+    gb.appendChild(tr);
+  });
+
+  const gomelPaid = 350;
+  const totalHouse = mNeed + gomelPaid;
+  const collected = mPaid + gomelPaid;
+  const cash = collected - PAID_TO_HOST;
+  const need2 = mNeed - mPaid;
+  const finalLeft = totalHouse - PAID_TO_HOST;
+
+  document.getElementById("kTotal").textContent = totalHouse + " BYN";
+  document.getElementById("kTotalSub").textContent = `17 чел · 2 дня`;
+  document.getElementById("kCollected").textContent = collected + " BYN";
+  document.getElementById("kCollectedSub").textContent = `мин. ${mPaid} + гом. ${gomelPaid}`;
+  document.getElementById("kPaid").textContent = PAID_TO_HOST + " BYN";
+  document.getElementById("kLeft").textContent = finalLeft + " BYN";
+  document.getElementById("kLeftSub").textContent = finalLeft<=0 ? "закрыто ✓" : "осталось дому";
+
+  document.getElementById("bCollected").textContent = collected + " BYN";
+  document.getElementById("bPaid").textContent = PAID_TO_HOST + " BYN";
+  document.getElementById("bCash").textContent = cash + " BYN";
+  document.getElementById("bNeed").textContent = need2 + " BYN";
+  document.getElementById("bFinal").textContent = finalLeft + " BYN";
+
+  // stats badge
+  const full = MINSK.filter((_,i)=>state[i]==="full").length;
+  document.getElementById("minskStats").textContent = `${full} / 12 закрыли`;
+}
+function set(i,v){ state[i]=v; save(); render(); }
+function resetAll(){
+  if(!confirm("Сбросить статусы минских к изначальным?")) return;
+  MINSK.forEach((_,i)=>state[i]=INIT[i]);
+  save(); render();
+}
+render();
+</script>
+</body>
+</html>
