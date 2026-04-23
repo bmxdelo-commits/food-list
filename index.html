@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Выезд 2026-04 · Чеклист закупки</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --card2:#1c2128;
+    --text:#e6edf3; --muted:#8b949e; --border:#30363d;
+    --accent:#ff7b00; --accent2:#ffb800;
+    --green:#3fb950; --red:#f85149; --blue:#58a6ff;
+    --purple:#bc8cff; --pink:#f778ba; --cyan:#39c5cf;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PT Sans",Arial,sans-serif;
+    font-size:16px;line-height:1.45}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 16px 120px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;
+    gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  h1{margin:0;font-size:26px;font-weight:700}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:var(--card);color:var(--text);border:1px solid var(--border);
+    border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer;
+    font-family:inherit;transition:.15s}
+  button:hover{background:var(--card2);border-color:var(--muted)}
+  button.warn{color:var(--red);border-color:#4a1d1d}
+  button.warn:hover{background:#2b0f0f}
+
+  .progress-wrap{background:var(--card);border-radius:12px;padding:14px 16px;
+    margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .progress-bar{flex:1;min-width:200px;height:10px;background:var(--card2);
+    border-radius:8px;overflow:hidden;position:relative}
+  .progress-bar > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));
+    transition:width .3s}
+  .progress-text{font-weight:700;font-size:16px;white-space:nowrap}
+  .progress-text .num{color:var(--accent2)}
+
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .card{background:var(--card);border-radius:14px;padding:16px 18px;
+    border:1px solid transparent;position:relative;overflow:hidden}
+  .card h2{margin:0 0 10px;font-size:15px;letter-spacing:.5px;
+    text-transform:uppercase;display:flex;justify-content:space-between;
+    align-items:center;gap:10px}
+  .card h2::before{content:"";position:absolute;left:0;top:18px;bottom:18px;
+    width:4px;border-radius:2px;background:var(--bar,var(--accent))}
+  .count{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:0}
+  .card[data-color="red"]{--bar:var(--red)}
+  .card[data-color="green"]{--bar:var(--green)}
+  .card[data-color="yellow"]{--bar:var(--accent2)}
+  .card[data-color="blue"]{--bar:var(--blue)}
+  .card[data-color="purple"]{--bar:var(--purple)}
+  .card[data-color="cyan"]{--bar:var(--cyan)}
+  .card[data-color="pink"]{--bar:var(--pink)}
+  .card[data-color="orange"]{--bar:var(--accent)}
+
+  ul{list-style:none;margin:0;padding:0}
+  li{display:flex;align-items:center;gap:12px;padding:11px 10px;
+    border-radius:10px;cursor:pointer;transition:.12s;user-select:none;
+    -webkit-user-select:none}
+  li:hover{background:var(--card2)}
+  li + li{margin-top:2px}
+  .box{width:22px;height:22px;min-width:22px;border-radius:6px;
+    border:2px solid var(--muted);display:flex;align-items:center;
+    justify-content:center;transition:.15s}
+  li.done .box{background:var(--green);border-color:var(--green)}
+  li.done .box::after{content:"✓";color:#0d1117;font-weight:900;font-size:14px}
+  .txt{flex:1;font-size:15px}
+  li.done .txt{text-decoration:line-through;color:var(--muted)}
+
+  .note{background:var(--card);border-radius:12px;padding:12px 16px;
+    margin-top:14px;font-size:14px;color:var(--muted);
+    border-left:4px solid var(--accent2)}
+  .note b{color:var(--text)}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+
+  @media(max-width:500px){
+    .wrap{padding:14px 10px 100px}
+    h1{font-size:22px}
+    .grid{grid-template-columns:1fr}
+    .card{padding:14px 14px}
+    li{padding:12px 8px}
+    .txt{font-size:15.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Выезд 2026-04 · чеклист закупки</h1>
+      <div class="sub">15 + 2 чел · 2 дня · алкоголь и мелочь — берут сами</div>
+    </div>
+    <div class="controls">
+      <button onclick="uncheckAll()" class="warn">Сбросить</button>
+    </div>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-text"><span class="num" id="done">0</span> / <span id="total">0</span> <span style="color:var(--muted);font-weight:500">позиций</span></div>
+    <div class="progress-bar"><div id="bar" style="width:0%"></div></div>
+    <div class="progress-text" id="pct" style="color:var(--green)">0%</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="note">
+    <b>⚠ Не забыть добавить:</b> лук репчатый 2 кг · зелень (укроп, петрушка, зел. лук) · лимоны 3–4 шт · масло растительное 1 л · уголь + розжиг + шампура · мусорные пакеты 60 л · спички/зажигалки · специи к мясу · фольга · кофе.
+  </div>
+  <div class="note" style="border-left-color:var(--red)">
+    <b>● Увеличить:</b> сыр → 1.5 кг · чипсы → 6 пачек · туал. бумага → 4 рул · сосиски → 5 пачек · оливье → 20 шт · яйца → 40 шт · сметана → 4 шт.
+  </div>
+
+  <footer>бюджет ~930 BYN · ~55 BYN/чел · сохраняется автоматически в браузере</footer>
+</div>
+
+<script>
+const DATA = [
+  {name:"Мясное", color:"red", items:[
+    "Шашлык курица — 3 кг",
+    "Шашлык свинина — 3 кг",
+    "Колбаски свин-кур — 4 кг",
+    "Колбаса варёная / мортаделла / б.гриль — 5 шт по 400 г",
+    "Колб. рубленая сыромяс. — 3 палки",
+    "Колб. салями венская — 3 палки",
+    "Сосиски баварские — 5 пачек",
+    "Колбаски Черницово / кабанчик — 7 пачек",
+    "Тушёнка говяжья — 4 банки",
+  ]},
+  {name:"Овощи", color:"green", items:[
+    "Огурцы — 3 кг",
+    "Помидоры — 3 кг",
+    "Бананы — 20 шт",
+    "Картошка — 6 кг",
+    "Лук репчатый — 2 кг",
+    "Зелень (укроп, петрушка, зел. лук)",
+    "Лимоны — 3–4 шт",
+  ]},
+  {name:"Хлеб", color:"yellow", items:[
+    "Хлеб бородинский / тёмный нарезка — 8 пачек",
+    "Багет франц / венский — 5 шт",
+    "Лаваш РБ — 2 шт",
+  ]},
+  {name:"Молочка", color:"blue", items:[
+    "Сметана Савушкин 15% — 4 шт",
+    "Масло 82,5% — 3 шт",
+    "Сыр голландский — 1.5 кг",
+    "Творожки — 15 шт",
+    "Йогурт Савушкин с наполнителем — 15 шт",
+    "Йогурт питьевой 0,3–0,5 — 15 шт",
+  ]},
+  {name:"Разное", color:"purple", items:[
+    "Макароны — 3 пачки",
+    "Сахар — 1 пачка",
+    "Соль",
+    "Чай — 2 пачки",
+    "Чипсы Lays большие (сметана/лук) — 6 шт",
+    "Огурчики корнишоны — 4 банки",
+    "Яйца С1 DO — 40 шт",
+    "Кукуруза сладкая — 3 банки",
+    "Салатики «Оливье» — 20 шт",
+    "Кетчуп Хайнц большой — 2 шт",
+    "Майонез Махеев большой — 1 шт",
+    "Масло растительное — 1 л",
+    "Специи / приправа к мясу",
+    "Кофе растворимый — банка",
+  ]},
+  {name:"Напитки", color:"cyan", items:[
+    "Сок 2л — виноград ×2",
+    "Сок 2л — вишня ×2",
+    "Пепси 2л — 2 шт",
+    "Кола 2л — 2 шт",
+    "Спрайт 2л — 1 шт",
+    "Вода 2л газ — 1 шт",
+    "Вода 2л негаз — 3+ шт",
+  ]},
+  {name:"Посуда / салфетки", color:"pink", items:[
+    "Набор: тарелки, стаканы, вилки — 40 шт",
+    "Салфетки — 3 пачки",
+    "Бумага туалетная — 4 рулона",
+    "Мусорные пакеты 60 л — пачка",
+    "Фольга для запекания",
+    "Спички / зажигалки",
+  ]},
+  {name:"Для шашлыка", color:"orange", items:[
+    "Уголь — 2 мешка",
+    "Розжиг",
+    "Шампура / решётка",
+  ]},
+];
+
+const KEY = "food-checklist-2026-04";
+const state = JSON.parse(localStorage.getItem(KEY) || "{}");
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function render(){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  let total = 0, done = 0;
+  DATA.forEach((sec, si)=>{
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.color = sec.color;
+    const ul = document.createElement("ul");
+    let secDone = 0;
+    sec.items.forEach((txt, ii)=>{
+      const id = `${si}_${ii}`;
+      total++;
+      const isDone = !!state[id];
+      if(isDone){ done++; secDone++; }
+      const li = document.createElement("li");
+      li.className = isDone ? "done" : "";
+      li.innerHTML = `<div class="box"></div><div class="txt">${txt}</div>`;
+      li.onclick = ()=>{
+        state[id] = !state[id];
+        if(!state[id]) delete state[id];
+        save();
+        render();
+      };
+      ul.appendChild(li);
+    });
+    const h = document.createElement("h2");
+    h.innerHTML = `<span>${sec.name}</span><span class="count">${secDone} / ${sec.items.length}</span>`;
+    card.appendChild(h);
+    card.appendChild(ul);
+    grid.appendChild(card);
+  });
+  document.getElementById("total").textContent = total;
+  document.getElementById("done").textContent = done;
+  const pct = total ? Math.round(done*100/total) : 0;
+  document.getElementById("bar").style.width = pct + "%";
+  document.getElementById("pct").textContent = pct + "%";
+}
+
+function uncheckAll(){
+  if(!confirm("Снять все галочки?")) return;
+  for(const k in state) delete state[k];
+  save();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
